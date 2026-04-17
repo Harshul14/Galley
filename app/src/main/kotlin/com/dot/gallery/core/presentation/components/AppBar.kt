@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Photo
 import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -81,6 +82,7 @@ fun rememberNavigationItems(): List<NavigationItem> {
     val timelineTitle = stringResource(R.string.nav_timeline)
     val albumsTitle = stringResource(R.string.nav_albums)
     val libraryTitle = stringResource(R.string.library)
+    val uploadTitle = stringResource(R.string.nav_upload)
     return remember {
         mutableListOf(
             NavigationItem(
@@ -92,6 +94,11 @@ fun rememberNavigationItems(): List<NavigationItem> {
                 name = albumsTitle,
                 route = Screen.AlbumsScreen.route,
                 icon = com.dot.gallery.ui.core.Icons.Albums,
+            ),
+            NavigationItem(
+                name = uploadTitle,
+                route = Screen.UploadScreen.route,
+                icon = Icons.Outlined.CloudUpload
             ),
             NavigationItem(
                 name = libraryTitle,

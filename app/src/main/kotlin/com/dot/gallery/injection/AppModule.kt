@@ -22,7 +22,9 @@ import com.dot.gallery.core.MediaSelectorImpl
 import com.dot.gallery.feature_node.data.data_source.InternalDatabase
 import com.dot.gallery.feature_node.data.data_source.KeychainHolder
 import com.dot.gallery.feature_node.data.repository.MediaRepositoryImpl
+import com.dot.gallery.feature_node.data.repository.UploadTrackingRepositoryImpl
 import com.dot.gallery.feature_node.domain.repository.MediaRepository
+import com.dot.gallery.feature_node.domain.repository.UploadTrackingRepository
 import com.dot.gallery.feature_node.domain.util.EventHandler
 import com.dot.gallery.feature_node.presentation.search.SearchHelper
 import com.dot.gallery.feature_node.presentation.search.SearchHelperImpl
@@ -126,5 +128,11 @@ object AppModule {
     @Provides
     @Singleton
     fun provideByteArrayPool(): ByteArrayPool = ByteArrayPool()
+
+    @Provides
+    @Singleton
+    fun provideUploadTrackingRepository(
+        database: InternalDatabase
+    ): UploadTrackingRepository = UploadTrackingRepositoryImpl(database)
 
 }

@@ -28,6 +28,7 @@ import com.dot.gallery.feature_node.presentation.mediaview.components.actionbutt
 import com.dot.gallery.feature_node.presentation.mediaview.components.actionbuttons.RestoreButton
 import com.dot.gallery.feature_node.presentation.mediaview.components.actionbuttons.ShareButton
 import com.dot.gallery.feature_node.presentation.mediaview.components.actionbuttons.TrashButton
+import com.dot.gallery.feature_node.presentation.mediaview.components.actionbuttons.UploadButton
 import com.dot.gallery.feature_node.presentation.mediaview.rememberedDerivedState
 import com.dot.gallery.feature_node.presentation.util.rememberActivityResult
 import kotlinx.coroutines.launch
@@ -85,6 +86,12 @@ fun <T : Media> MediaViewQuickBottomBar(
                 enabled = enabled,
                 followTheme = followTheme,
                 currentVault = currentVault
+            )
+            // Upload Component
+            UploadButton(
+                media = currentMedia,
+                enabled = enabled,
+                followTheme = followTheme
             )
             // Favorite Component
             if (currentMedia.canMakeActions) {

@@ -82,6 +82,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlinx.coroutines.flow.combine
+import com.dot.gallery.core.telegram.util.Constants
+import com.dot.gallery.feature_node.presentation.util.getDate
+import com.dot.gallery.feature_node.data.data_source.upload.UploadedImage
 
 class MediaRepositoryImpl(
     private val context: Context,
@@ -104,26 +108,55 @@ class MediaRepositoryImpl(
         //workManager.scheduleMediaMigrationCheck()
     }
 
-    /**
-     * TODO: Add media reordering
-     */
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun getMedia(): Flow<Resource<List<UriMedia>>> =
-        MediaFlow(
-            contentResolver = contentResolver,
-            buckedId = MediaStoreBuckets.MEDIA_STORE_BUCKET_TIMELINE.id
-        ).flowData().map {
-            Resource.Success(MediaOrder.Date(OrderType.Descending).sortMedia(it))
+        combine(
+            MediaFlow(
+                contentResolver = contentResolver,
+                buckedId = MediaStoreBuckets.MEDIA_STORE_BUCKET_TIMELINE.id
+            ).flowData(),
+            database.getUploadedImageDao().getUploadedImagesFlow()
+        ) { local, uploaded ->
+            val localPaths = local.map { it.path }.toSet()
+            val telegramMedia = resolveMissingTelegramMedia(uploaded, localPaths)
+            Resource.Success(MediaOrder.Date(OrderType.Descending).sortMedia(local + telegramMedia))
         }.flowOn(Dispatchers.IO)
 
     override fun getCompleteMedia(): Flow<Resource<List<UriMedia>>> =
-        MediaFlow(
-            contentResolver = contentResolver,
-            buckedId = MediaStoreBuckets.MEDIA_STORE_BUCKET_TIMELINE.id,
-            skipBatching = true
-        ).flowData().map {
-            Resource.Success(MediaOrder.Date(OrderType.Descending).sortMedia(it))
+        combine(
+            MediaFlow(
+                contentResolver = contentResolver,
+                buckedId = MediaStoreBuckets.MEDIA_STORE_BUCKET_TIMELINE.id,
+                skipBatching = true
+            ).flowData(),
+            database.getUploadedImageDao().getUploadedImagesFlow()
+        ) { local, uploaded ->
+            val localPaths = local.map { it.path }.toSet()
+            val telegramMedia = resolveMissingTelegramMedia(uploaded, localPaths)
+            Resource.Success(MediaOrder.Date(OrderType.Descending).sortMedia(local + telegramMedia))
         }.flowOn(Dispatchers.IO)
+
+    private fun resolveMissingTelegramMedia(trackers: List<UploadedImage>, localPaths: Set<String>): List<UriMedia> {
+        return trackers.filter {
+            it.localPath.startsWith("telegram://") || !localPaths.contains(it.localPath)
+        }.mapNotNull {
+            val filePath = it.telegramFilePath ?: return@mapNotNull null
+            val url = "${Constants.TELEGRAM_FILE_BASE_URL}${Constants.BOT_TOKEN}/$filePath"
+            UriMedia(
+                id = -(it.telegramMessageId),
+                label = "Telegram Backup",
+                uri = Uri.parse(url),
+                path = it.localPath,
+                relativePath = "Telegram",
+                albumID = -99L,
+                albumLabel = "Telegram",
+                timestamp = it.uploadedAt,
+                fullDate = it.uploadedAt.getDate(com.dot.gallery.core.Constants.EXTENDED_DATE_FORMAT),
+                mimeType = "image/png",
+                favorite = 0, trashed = 0, size = 0, duration = null
+            )
+        }
+    }
 
     override fun getMediaByType(allowedMedia: AllowedMedia): Flow<Resource<List<UriMedia>>> =
         MediaFlow(

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 13,
-    "identityHash": "26ff9ec9cc612eb24d80263f7bb14a7f",
+    "identityHash": "d24fcb212c6d5162fdf27947cd22dd1d",
     "entities": [
       {
         "tableName": "pinned_table",
@@ -728,11 +728,52 @@
             "id"
           ]
         }
+      },
+      {
+        "tableName": "uploaded_images",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`localPath` TEXT NOT NULL, `telegramMessageId` INTEGER NOT NULL, `telegramFileId` TEXT NOT NULL, `telegramFilePath` TEXT, `uploadedAt` INTEGER NOT NULL, PRIMARY KEY(`localPath`))",
+        "fields": [
+          {
+            "fieldPath": "localPath",
+            "columnName": "localPath",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "telegramMessageId",
+            "columnName": "telegramMessageId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "telegramFileId",
+            "columnName": "telegramFileId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "telegramFilePath",
+            "columnName": "telegramFilePath",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "uploadedAt",
+            "columnName": "uploadedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "localPath"
+          ]
+        }
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '26ff9ec9cc612eb24d80263f7bb14a7f')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd24fcb212c6d5162fdf27947cd22dd1d')"
     ]
   }
 }

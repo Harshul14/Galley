@@ -8,6 +8,8 @@ package com.dot.gallery.core.presentation.components
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -72,6 +74,7 @@ import com.dot.gallery.feature_node.presentation.settings.subsettings.SettingsTh
 import com.dot.gallery.feature_node.presentation.setup.SetupScreen
 import com.dot.gallery.feature_node.presentation.timeline.TimelineScreen
 import com.dot.gallery.feature_node.presentation.trashed.TrashedGridScreen
+import com.dot.gallery.feature_node.presentation.upload.UploadScreen
 import com.dot.gallery.feature_node.presentation.util.Screen
 import com.dot.gallery.feature_node.presentation.vault.VaultScreen
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
@@ -235,6 +238,11 @@ fun NavigationComp(
                     sharedTransitionScope = this@SharedTransitionLayout,
                     animatedContentScope = this
                 )
+            }
+            composable(
+                route = Screen.UploadScreen()
+            ) {
+                UploadScreen(modifier = Modifier.padding(paddingValues))
             }
             composable(
                 route = Screen.AlbumViewScreen.albumAndName(),

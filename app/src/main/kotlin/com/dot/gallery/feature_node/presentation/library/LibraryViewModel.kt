@@ -13,14 +13,24 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import com.dot.gallery.feature_node.domain.repository.UploadTrackingRepository
 import javax.inject.Inject
 
 @HiltViewModel
 class LibraryViewModel @Inject constructor(
     repository: MediaRepository,
     mediaDistributor: MediaDistributor,
-    private val workManager: WorkManager
+    private val workManager: WorkManager,
+    private val uploadTrackingRepository: UploadTrackingRepository
 ) : ViewModel() {
+
+    init {
+        viewModelScope.launch(Dispatchers.IO) {
+            uploadTrackingRepository.syncTelegramMedia()
+        }
+    }
 
     val locations = mediaDistributor.locationsMediaFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())

@@ -296,6 +296,9 @@ dependencies {
     implementation(libs.haze)
     implementation(libs.haze.materials)
 
+    // OkHttp (for Telegram Upload mechanism)
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
     // Tests
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.ext.junit)

@@ -20,6 +20,8 @@ import com.dot.gallery.feature_node.domain.model.MediaVersion
 import com.dot.gallery.feature_node.domain.model.PinnedAlbum
 import com.dot.gallery.feature_node.domain.model.TimelineSettings
 import com.dot.gallery.feature_node.domain.model.Vault
+import com.dot.gallery.feature_node.data.data_source.upload.UploadedImage
+import com.dot.gallery.feature_node.data.data_source.upload.UploadedImageDao
 import com.dot.gallery.feature_node.domain.util.Converters
 
 @Database(
@@ -36,9 +38,10 @@ import com.dot.gallery.feature_node.domain.util.Converters
         MediaMetadataVideo::class,
         MediaMetadataFlags::class,
         AlbumThumbnail::class,
-        ImageEmbedding::class
+        ImageEmbedding::class,
+        UploadedImage::class
     ],
-    version = 12,
+    version = 13,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -51,7 +54,8 @@ import com.dot.gallery.feature_node.domain.util.Converters
         AutoMigration(from = 8, to = 9),
         AutoMigration(from = 9, to = 10),
         AutoMigration(from = 10, to = 11),
-        AutoMigration(from = 11, to = 12)
+        AutoMigration(from = 11, to = 12),
+        AutoMigration(from = 12, to = 13)
     ]
 )
 @TypeConverters(Converters::class)
@@ -72,6 +76,8 @@ abstract class InternalDatabase : RoomDatabase() {
     abstract fun getAlbumThumbnailDao(): AlbumThumbnailDao
 
     abstract fun getImageEmbeddingDao(): ImageEmbeddingDao
+
+    abstract fun getUploadedImageDao(): UploadedImageDao
 
     companion object {
         const val NAME = "internal_db"

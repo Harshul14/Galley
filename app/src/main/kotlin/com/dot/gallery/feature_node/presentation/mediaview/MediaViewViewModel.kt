@@ -6,6 +6,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.dot.gallery.core.workers.rotateImage
 import com.dot.gallery.feature_node.domain.model.Media
+import com.dot.gallery.feature_node.domain.repository.UploadTrackingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -17,7 +18,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MediaViewViewModel @Inject constructor(
-    private val workManager: WorkManager
+    private val workManager: WorkManager,
+    private val uploadTrackingRepository: UploadTrackingRepository
 ) : ViewModel() {
 
     private val _uiEvents = MutableSharedFlow<MediaViewEvent>(extraBufferCapacity = 1)
@@ -29,6 +31,14 @@ class MediaViewViewModel @Inject constructor(
         val id = workManager.rotateImage(media, degrees)
         rotateWorkId = id
         observeRotateWork(id)
+    }
+
+    fun isUploaded(localPath: String) = uploadTrackingRepository.getUploadedImageFlow(localPath)
+
+    fun markAsUploaded(localPath: String, telegramMessageId: Long, telegramFileId: String) {
+        viewModelScope.launch {
+            uploadTrackingRepository.markAsUploaded(localPath, telegramMessageId, telegramFileId)
+        }
     }
 
     private fun observeRotateWork(id: UUID) {
